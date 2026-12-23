@@ -110,6 +110,22 @@ export function controls(nodes: HTMLAnchorElement[], refresh: () => void) {
       const x = dx - e.changedTouches[0].clientX,
         y = dy - e.changedTouches[0].clientY,
         d = Math.abs(x) > Math.abs(y) ? x : y;
+      // Some touch browsers suppress the first synthetic click after a swipe.
+      const control = (e.target as Element).closest<HTMLElement>(
+        "#prev,#next,#featured,#explore",
+      );
+      if (
+        control &&
+        compact.matches &&
+        !location.hash &&
+        Math.abs(d) < 12 &&
+        e.cancelable &&
+        e.touches.length === 0
+      ) {
+        e.preventDefault();
+        control.click();
+        return;
+      }
       if (
         Math.abs(d) > 38 &&
         compact.matches &&

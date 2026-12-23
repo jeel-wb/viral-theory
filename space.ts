@@ -18,7 +18,7 @@ export function space(
       fragmentShader: `varying vec2 coord;uniform sampler2D galaxy;
  void main(){
  vec3 g=pow(texture2D(galaxy,coord).rgb,vec3(.52));
- 
+
  vec3 c=vec3(.009,.016,.037)+g*vec3(1.65,1.59,1.56);
  gl_FragColor=vec4(c/(1.+.65*c),1.);}`,
     }),
