@@ -1,0 +1,24 @@
+{
+  "name": "viral",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node qa.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build --outDir dist/client && mkdir -p dist/server && cp worker.js dist/server/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@types/three": "0.180.0",
+    "gsap": "3.13.0",
+    "playwright": "1.56.1",
+    "prettier": "3.10.3",
+    "three": "0.180.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}
