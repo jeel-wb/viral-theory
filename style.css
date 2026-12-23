@@ -3,10 +3,10 @@
 }
 :root {
   color-scheme: dark;
-  --gold: #ffc66d;
+  --gold: #ffd397;
   --silver: #a5b4c7;
   font: 16px/1.6 system-ui;
-  color: #f1f5f9;
+  color: #f4f7fa;
   background: #05070d url("/dust.webp") center/cover fixed;
 }
 body {
@@ -49,7 +49,7 @@ canvas,
 }
 #targets a:is(:hover, :focus-visible) {
   box-shadow:
-    0 0 28px #ffc66d66,
+    0 0 28px #ffd39766,
     inset 0 0 14px #ffdc802b;
 }
 #targets a:is(:hover, :focus-visible) span {
@@ -93,7 +93,7 @@ button,
   min-width: 46px;
   border-radius: 40px;
   border: 1px solid #ffffff38;
-  background: #0b112094;
+  background: #0b142694;
   box-shadow:
     inset 0 1px #ffffff21,
     0 4px 12px #0005;
@@ -109,7 +109,7 @@ button,
   padding: 0 22px;
 }
 #explore {
-  border-color: #ffc66d66;
+  border-color: #ffd39766;
   min-height: 52px;
 }
 button:hover,
@@ -126,7 +126,7 @@ button:active,
   transform: translateY(3px);
 }
 :focus-visible {
-  outline: 2px solid #65d9f5;
+  outline: 2px solid #78dceb;
   outline-offset: 4px;
 }
 .open :is(#dock, #targets, header),
@@ -148,7 +148,7 @@ main {
 main.ready {
   border: 1px solid #ffffff30;
   border-radius: 26px;
-  background: linear-gradient(145deg, #151d35dd, #0b1120ee 50%);
+  background: linear-gradient(145deg, #1a2943dd, #0b1426ee 50%);
   backdrop-filter: blur(22px);
   box-shadow:
     inset 0 1px #fff3,
@@ -158,7 +158,7 @@ main.ready {
 #back {
   position: sticky;
   top: 12px;
-  background: #0b1120;
+  background: #0b1426;
   z-index: 1;
   margin: 8px 0 34px;
 }
@@ -547,4 +547,483 @@ main .cta {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+#intro {
+  position: fixed;
+  top: 7vh;
+  left: 50%;
+  translate: -50% 0;
+  width: min(84%, 1100px);
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 12px #000;
+}
+#intro strong {
+  font: 600 clamp(11px, 1vw, 17px) system-ui;
+  letter-spacing: 0.41em;
+  color: var(--gold);
+}
+#intro strong:before,
+#intro strong:after {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 4vw;
+  height: 1px;
+  background: #ffd39777;
+  margin: 0 18px;
+}
+#intro div {
+  font:
+    normal min(4.15vw, 7.7vh)/1.07 Georgia,
+    serif;
+  letter-spacing: -0.046em;
+  margin: 1.6vh 0;
+}
+#intro em {
+  color: var(--gold);
+}
+#intro p {
+  max-width: 37em;
+  font-size: clamp(14px, 1.06vw, 19px);
+  line-height: 1.55;
+  color: #d1d9e5;
+  margin: auto;
+  text-wrap: balance;
+}
+body:not(.still) #intro > * {
+  animation: arrive 0.9s both;
+}
+#intro p {
+  animation-delay: 0.18s;
+}
+#targets img,
+#targets b,
+#journey,
+.open #intro,
+.open #journey,
+.open #targets,
+.grid #intro,
+.grid #hint,
+.single #hint,
+.grid canvas,
+.fallback canvas {
+  display: none !important;
+}
+#targets a span,
+#targets a:nth-child(n) span {
+  width: max-content;
+  max-width: 15vw;
+  top: calc(50% + var(--dy));
+  left: 50%;
+  right: auto;
+  translate: -50% -50%;
+  font: 500 clamp(13px, 1vw, 19px)/1.25 system-ui;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: #f4f7fa;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  white-space: normal;
+  text-shadow:
+    0 1px 4px black,
+    0 0 10px #000;
+}
+#targets a:first-child span {
+  left: 78%;
+}
+#targets span:before {
+  content: "";
+  position: absolute;
+  background: linear-gradient(#ffd3979c, #ffd39755);
+  width: 1px;
+  height: var(--lead);
+  bottom: 100%;
+}
+#targets a:nth-child(even) span:before {
+  bottom: auto;
+  top: 100%;
+}
+#targets a:is(:focus-visible, :hover) span {
+  color: var(--gold);
+}
+#targets a:is(:focus-visible, :hover) b {
+  position: absolute;
+  display: block !important;
+  top: 100%;
+  text-transform: uppercase;
+  font: 500 10px system-ui;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+#targets a:nth-child(even) b {
+  top: auto;
+  bottom: 100%;
+}
+#hint {
+  bottom: calc(4vh + 58px);
+  font-size: 10px;
+}
+#dock button,
+.cta {
+  transition:
+    box-shadow 0.25s,
+    translate 0.18s,
+    transform 0.18s;
+}
+button:active,
+.cta:active {
+  scale: 0.96;
+  box-shadow: inset 0 2px 8px #0006 !important;
+}
+main.ready:not(.flight) {
+  background: linear-gradient(140deg, #1a2943f5, #0b1426f5 60%);
+  transform: perspective(1250px) rotateY(var(--lean, 0deg))
+    rotateX(var(--pitch, 0deg));
+  transition: transform 0.3s;
+  box-shadow:
+    inset 1px 1px #fff3,
+    0 8px 0 #081120,
+    0 32px 72px #000a;
+}
+main.ready article > :nth-child(n + 3) {
+  animation-delay: 0.1s;
+}
+main.ready article > :nth-child(n + 5) {
+  animation-delay: 0.18s;
+}
+main.ready article > :nth-child(n + 7) {
+  animation-delay: 0.26s;
+}
+@keyframes orbitIn {
+  from {
+    opacity: 0;
+    transform: perspective(980px) translateZ(-250px) rotateZ(-4deg);
+  }
+}
+@keyframes portal {
+  from {
+    clip-path: circle(0 at 44% 48%);
+  }
+  to {
+    clip-path: circle(85% at 44% 48%);
+  }
+}
+@keyframes sweepIn {
+  from {
+    clip-path: inset(0 100% 0 0 round 20px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 20px);
+  }
+}
+@keyframes layers {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translateX(12%) rotateY(-16deg);
+  }
+}
+main[data-effect="0"] {
+  --reveal: orbitIn;
+}
+main[data-effect="1"] {
+  --reveal: portal;
+}
+main[data-effect="2"] {
+  --reveal: sweepIn;
+}
+main[data-effect="3"] {
+  --reveal: layers;
+}
+body:not(.still) main.ready {
+  animation: var(--reveal, layers) 0.58s cubic-bezier(0.2, 0.7, 0.2, 1)
+    backwards;
+}
+body:not(.still) main.ready.out {
+  animation: var(--reveal, layers) 0.29s reverse forwards;
+  pointer-events: none;
+}
+.still main.ready,
+.still main.ready:after {
+  animation: none !important;
+}
+body.single #targets a {
+  display: none;
+}
+body.single #targets a.active {
+  display: block;
+  top: 53.5% !important;
+  left: 50% !important;
+  width: min(65vw, 35vh);
+}
+.single #targets span {
+  display: none !important;
+}
+.single #journey {
+  position: fixed;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  top: 78%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(90%, 480px);
+  gap: 6px;
+}
+.single.open #journey {
+  display: none !important;
+}
+#featured {
+  font-size: clamp(18px, 4.8vw, 27px);
+  line-height: 1.15;
+  text-align: center;
+  font-weight: 550;
+  text-wrap: balance;
+}
+#featured small {
+  display: block;
+  margin-bottom: 8px;
+}
+#journey button {
+  font-size: 26px;
+}
+body.grid #targets,
+body.fallback:not(.single) #targets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  height: auto;
+  inset: 12dvh 4vw 14dvh;
+  width: auto;
+  padding: 0;
+  overflow: auto;
+  pointer-events: auto;
+  gap: 6px;
+}
+body.grid #targets a,
+body.fallback:not(.single) #targets a {
+  display: flex;
+  position: relative;
+  inset: auto !important;
+  translate: none;
+  border-radius: 12px;
+  aspect-ratio: auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: #0b1426cc;
+  padding: 4px;
+}
+body.grid #targets img,
+body.fallback #targets img {
+  display: block !important;
+  width: min(13vw, 10vh);
+  object-fit: contain;
+}
+body.grid #targets a span,
+body.fallback #targets a span {
+  position: static;
+  translate: none;
+  max-width: none;
+  font-size: 13px;
+  text-align: left;
+}
+body.grid #targets span:before,
+body.fallback #targets span:before,
+body.grid #targets b,
+body.fallback #targets b {
+  display: none !important;
+}
+body.fallback.single #targets {
+  display: block;
+  padding: 0;
+}
+body.fallback.single #targets a.active {
+  position: absolute;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+}
+body.fallback.single #targets a.active img {
+  width: 100%;
+}
+body.open #targets {
+  display: none !important;
+}
+@media (min-width: 960px) and (orientation: landscape) {
+  body.fallback:not(.single) #targets {
+    grid-template-columns: repeat(5, 1fr);
+    inset: 35vh 4vw 17vh;
+  }
+  body.fallback:not(.single) #targets a {
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+@media (max-width: 959px), (orientation: portrait) {
+  header {
+    top: max(2dvh, env(safe-area-inset-top));
+    z-index: 1;
+  }
+  header img {
+    width: 40px;
+  }
+  #dock {
+    bottom: max(2.7dvh, env(safe-area-inset-bottom));
+  }
+  #dock #explore {
+    font-size: 13px;
+    padding: 0 16px;
+    min-height: 46px;
+  }
+  #intro {
+    top: max(10dvh, 66px);
+    width: 96%;
+  }
+  #intro strong {
+    font-size: 11px;
+  }
+  #intro div {
+    font-size: min(7.9vw, 4.6dvh, 52px);
+    line-height: 1.04;
+    margin: 1.3dvh auto;
+  }
+  #intro em {
+    display: block;
+  }
+  #intro p {
+    font-size: clamp(12px, 1.65dvh, 17px);
+    max-width: min(90%, 490px);
+    line-height: 1.4;
+  }
+  body.single main.ready:not(.flight),
+  body.grid main.ready:not(.flight) {
+    inset: 0;
+    max-height: 100dvh;
+    width: 100%;
+    border-radius: 0;
+    padding: max(6px, env(safe-area-inset-top)) 6vw
+      max(30px, env(safe-area-inset-bottom));
+    transform: none;
+  }
+  body.single main.ready article,
+  body.grid main.ready article {
+    max-width: 610px;
+    margin: auto;
+  }
+}
+@media (max-height: 640px) and (orientation: landscape) {
+  #intro {
+    top: 3vh;
+    width: 70%;
+  }
+  #intro div {
+    font-size: 5.2vh;
+    margin: 1vh auto;
+  }
+  #intro em {
+    display: inline;
+  }
+  #intro p {
+    font-size: 12px;
+  }
+  #hint {
+    display: none;
+  }
+  .single #journey {
+    top: 76%;
+    width: 70%;
+  }
+  #featured {
+    font-size: 17px;
+  }
+  .grid #targets {
+    grid-template-columns: repeat(5, 1fr) !important;
+    inset: 18vh 3vw !important;
+  }
+  .grid #targets a {
+    flex-direction: column;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #intro {
+    top: 57px;
+  }
+  #intro div {
+    font-size: 4.1vh;
+    margin: 0.6vh auto;
+  }
+  #intro p {
+    font-size: 11px;
+  }
+  #journey {
+    top: 77% !important;
+  }
+}
+@media (min-width: 960px) and (orientation: landscape) {
+  #intro {
+    width: 85vw;
+  }
+  #intro div {
+    white-space: nowrap;
+    font-size: min(4.05vw, 7.6vh);
+  }
+  #targets a:first-child span {
+    left: 83%;
+    background: #05070dc9;
+    border: 1px solid #ffd39744;
+    border-radius: 22px;
+    padding: 7px 14px;
+    min-height: 36px;
+  }
+  #targets a:first-child span:before {
+    display: none;
+  }
+  #targets a:nth-child(2) span,
+  #targets a:nth-child(4) span {
+    max-width: 14.5vw;
+  }
+}
+@media (max-height: 700px) {
+  #hint {
+    display: none;
+  }
+}
+body.single #journey {
+  z-index: 1;
+}
+body.grid.open #targets,
+body.single.open #targets,
+body.fallback.open #targets {
+  display: none !important;
+}
+body.grid #targets a span,
+body.fallback #targets a span {
+  width: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+body.grid #targets a,
+body.fallback #targets a {
+  min-width: 0;
+  padding: 6px;
+}
+body.grid #targets img,
+body.fallback:not(.single) #targets img {
+  flex: none;
+}
+body.grid #targets a:first-child span,
+body.fallback #targets a:first-child span {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+.single #targets,
+.single canvas {
+  touch-action: none;
 }

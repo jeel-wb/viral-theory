@@ -1,3 +1,4 @@
+import { compact, journey } from "./journey";
 import { space } from "./space";
 import * as T from "three";
 import { gsap } from "gsap";
@@ -26,11 +27,11 @@ export function start(nodes: HTMLElement[], fail: () => void) {
     selected = -1,
     paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const state = { mix: 0, intro: paused ? 0 : 1 },
-    sun = new T.PointLight(0xffe3bb, 5, 0, 0);
-  system.add(sun, new T.AmbientLight(0xadcfff, 0.63));
+    sun = new T.PointLight(0xffdeb0, 5.7, 0, 0);
+  system.add(sun, new T.AmbientLight(0x9bbcec, 0.36));
   scene.background = new T.Color(0x071227);
-  const radii = [11, 1.05, 1.94, 2.22, 1.52, 5.3, 3.88, 2.26, 2, 0.83],
-    dist = [0, 16, 23, 31, 38, 54, 70, 82, 90, 97];
+  const radii = [11.8, 1.42, 2.05, 2.49, 1.72, 5.7, 3.96, 2.55, 2.35, 1.18],
+    dist = [0, 16, 24, 32, 40, 53, 68, 80, 88, 96];
   const sphere = new T.SphereGeometry(1, 80, 56);
   const planets = [
     "sun",
@@ -60,6 +61,19 @@ export function start(nodes: HTMLElement[], fail: () => void) {
     group.scale.setScalar(radii[i]);
     group.add(mesh);
     system.add(group);
+    if (i === 3) {
+      const clouds = new T.Mesh(
+        sphere,
+        new T.MeshStandardMaterial({
+          alphaMap: tex("earth_clouds.jpg"),
+          transparent: true,
+          opacity: 0.79,
+          depthWrite: false,
+        }),
+      );
+      clouds.scale.setScalar(1.005);
+      mesh.add(clouds);
+    }
     if (!i) {
       const flare = new T.Sprite(
         new T.SpriteMaterial({
@@ -78,17 +92,18 @@ export function start(nodes: HTMLElement[], fail: () => void) {
           depthWrite: false,
           blending: T.AdditiveBlending,
           vertexShader:
-            "varying float edge;void main(){vec4 p=modelViewMatrix*vec4(position,1.);edge=1.-abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}",
+            "varying float light;varying float mu;void main(){light=dot(normalize(mat3(modelMatrix)*normal),normalize(-modelMatrix[3].xyz+vec3(-49.,-7.,0.)));vec4 p=modelViewMatrix*vec4(position,1.);mu=abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}",
           fragmentShader:
-            "varying float edge;uniform vec3 tint;void main(){gl_FragColor=vec4(tint,pow(max(edge,0.),3.)*.68);}",
+            "varying float light;varying float mu;uniform float ground;uniform vec3 tint;void main(){float delta=ground*ground-1.+mu*mu;float path=delta>0.?mu-sqrt(max(delta,0.)):2.*mu;float density=0.;for(int k=0;k<6;k++){float t=path*(float(k)+.5)/6.;float altitude=sqrt(1.+t*t-2.*t*mu)-ground; density+=exp(-altitude*3./(1.-ground));}float haze=1.-exp(-density*path*2.);gl_FragColor=vec4(tint,haze*(.13+.72*smoothstep(-.35,.6,light)));}",
           uniforms: {
+            ground: { value: 1 / (i === 3 ? 1.029 : 1.012) },
             tint: {
               value: new T.Color([3, 7, 8].includes(i) ? 0x88cbff : 0xffbb77),
             },
           },
         }),
       );
-      rim.scale.setScalar(1.008);
+      rim.scale.setScalar(i === 3 ? 1.029 : 1.012);
       group.add(rim);
       const pts = Array.from({ length: 401 }, (_, k) =>
         orbit(dist[i], (k * Math.PI) / 200),
@@ -108,21 +123,22 @@ export function start(nodes: HTMLElement[], fail: () => void) {
       const ring = new T.Group();
       ring.rotation.set(1.26, 0.12, -0.48, "ZXY");
       group.add(ring);
-      for (let k = 0; k < 75; k++) {
-        if (k > 49 && k < 54) continue;
-        let r = 1.2 + k * 0.013;
-        ring.add(
-          new T.Mesh(
-            new T.RingGeometry(r, r + 0.013, 128),
-            new T.MeshBasicMaterial({
-              color: 0xedd1a3,
-              transparent: true,
-              opacity: (k < 10 ? 0.24 : 0.5) + Math.random() * 0.45,
-              side: T.DoubleSide,
-            }),
-          ),
-        );
-      }
+      const geo = new T.RingGeometry(1.19, 2.19, 192);
+      const uv = geo.attributes.uv;
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, k < 193 ? 0 : 1, 0.5);
+      const rings = new T.Mesh(
+        geo,
+        new T.MeshStandardMaterial({
+          map: tex("ring.png"),
+          color: 0xffdda0,
+          side: T.DoubleSide,
+          transparent: true,
+          depthWrite: false,
+          roughness: 0.93,
+          emissive: 0x634422,
+        }),
+      );
+      ring.add(rings);
     }
     return { mesh, group };
   });
@@ -151,12 +167,17 @@ export function start(nodes: HTMLElement[], fail: () => void) {
         duration: 0.3,
       });
   });
-  const updateSpace = space(scene, planets[3].group, tex);
+  const updateSpace = space(
+    scene,
+    planets[3].group,
+    renderer.capabilities.maxTextureSize,
+    tex,
+  );
   const tour = { value: 0 };
   let destination = 0,
     dragY = 0;
   function move(delta: number) {
-    if (document.body.classList.contains("open")) return;
+    if (compact.matches || document.body.classList.contains("open")) return;
     destination = T.MathUtils.clamp(destination + delta, -0.55, 1);
     gsap.to(tour, {
       value: destination,
@@ -181,86 +202,73 @@ export function start(nodes: HTMLElement[], fail: () => void) {
         e.key === "Home" ? -destination : e.key === "ArrowDown" ? 0.15 : -0.15,
       );
   });
-  const stars = new T.Group();
-  scene.add(stars);
-  function points(
-    parent: T.Group,
-    count: number,
-    size: number,
-    color: number,
-    fn: () => T.Vector3,
-  ) {
-    const geo = new T.BufferGeometry().setFromPoints(
-      Array.from({ length: count }, fn),
-    );
-    parent.add(
-      new T.Points(
-        geo,
-        new T.PointsMaterial({
-          size,
-          color,
-          transparent: true,
-          opacity: 0.72,
-          depthWrite: false,
-          blending: T.AdditiveBlending,
-        }),
-      ),
-    );
-  }
+
   const belt = new T.Group();
   system.add(belt);
   belt.rotation.x = -1.277;
-  for (let j = 1; j <= 3; j++) {
-    points(stars, 28000 / j ** 2, 0.16 * j, 0xe0eaff, () =>
-      new V().randomDirection().multiplyScalar(270),
+  const geo = new T.IcosahedronGeometry(1, 1);
+  const vertex = geo.attributes.position;
+  for (let k = 0; k < vertex.count; k++) {
+    const v = new V().fromBufferAttribute(vertex, k);
+    v.multiplyScalar(
+      1 + 0.2 * Math.sin(v.x * 7 + v.y * 3) - 0.18 * Math.exp(-20 * (1 - v.z)),
     );
-    points(
-      belt,
-      (innerWidth < 700 ? 7000 : 20000) / j ** 2,
-      0.066 * j,
-      0xffbc76,
-      () => {
-        let d = 44 + (Math.random() - 0.5) * 7,
-          a = Math.random() * 6.28;
-        return new V(
-          d * Math.cos(a),
-          d * Math.sin(a),
-          (Math.random() - 0.5) * 1.6,
-        );
-      },
-    );
+    vertex.setXYZ(k, v.x, v.y, v.z);
   }
+  geo.computeVertexNormals();
   const rocks = new T.InstancedMesh(
-    new T.DodecahedronGeometry(1),
-    new T.MeshStandardMaterial({ color: 0xb59577 }),
-    900,
+    geo,
+    new T.MeshStandardMaterial({
+      map: tex("moon.jpg"),
+      roughness: 0.96,
+      flatShading: true,
+    }),
+    innerWidth < 800 ? 440 : 1450,
   );
   belt.add(rocks);
-  for (let i = 0; i < 900; i++) {
-    let a = i * 2.4,
-      d = 41 + Math.random() * 6,
-      s = 0.08 + Math.random() ** 4 * 0.38;
+  for (let i = 0; i < rocks.count; i++) {
+    const a = i * 2.4,
+      d = 42 + Math.random() * 7,
+      s = 0.045 + Math.random() ** 5 * 0.25;
     rocks.setMatrixAt(
       i,
       new T.Matrix4()
         .makeRotationX(i)
-        .scale(new V(s, s * 0.72, s))
-        .setPosition(d * Math.cos(a), d * Math.sin(a), Math.sin(i)),
+        .scale(new V(s, s * 0.63, s * 0.83))
+        .setPosition(d * Math.cos(a), d * Math.sin(a), Math.sin(i) * 1.6),
     );
+  }
+  const feature = { zoom: 1 };
+  let active = journey.index;
+  function refresh() {
+    dirty = true;
+    if (active !== journey.index) {
+      active = journey.index;
+      feature.zoom = paused ? 1 : 1.45;
+      gsap.to(feature, {
+        zoom: 1,
+        duration: paused ? 0 : 0.68,
+        overwrite: true,
+        ease: "power3.out",
+        onUpdate: () => {
+          dirty = true;
+        },
+      });
+    }
   }
   function resize() {
     const w = innerWidth,
       h = innerHeight;
-    portrait = h > w;
-    span = portrait ? 144 : 104;
+    portrait = compact.matches;
+    span = portrait ? 96 : 104;
     camera.aspect = w / h;
     camera.fov =
       (360 / Math.PI) * Math.atan(span / 220 / (portrait ? 1 : w / h));
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio, w < 800 ? 1.35 : 1.65));
     renderer.setSize(w, h, false);
-    system.rotation.z = portrait ? 1.27 : 0.135;
-    system.position.set(portrait ? -12 : -50, portrait ? -44 : -6, 0);
+    system.rotation.z = portrait ? 0.12 : 0.067;
+    system.position.set(-49, portrait ? -6 : (-0.095 * span * h) / w - 2, 0);
     dirty = true;
   }
   resize();
@@ -272,11 +280,11 @@ export function start(nodes: HTMLElement[], fail: () => void) {
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
-    if (drag !== undefined) {
+    if (!portrait && drag !== undefined) {
       move((dragY - e.clientY) * 0.002);
       dragY = e.clientY;
-      angle += (e.clientX - drag) * 0.004;
-      angle = Math.max(-0.45, Math.min(0.45, angle));
+      angle += (e.clientX - drag) * 0.00022;
+      angle = Math.max(-0.027, Math.min(0.027, angle));
       drag = e.clientX;
       dirty = true;
     }
@@ -290,17 +298,22 @@ export function start(nodes: HTMLElement[], fail: () => void) {
     id = requestAnimationFrame(draw);
     if (document.hidden || (paused && !dirty)) return;
     if (!paused && ++frames === 8 && now - startTime > 600)
-      renderer.setPixelRatio(0.8);
+      renderer.setPixelRatio(1);
     dirty = false;
     if (!paused) clock += Math.min(0.04, (now - last) / 1000);
     last = now;
     belt.rotation.z = clock * 0.012 + angle;
     planets.forEach(({ mesh, group }, i) => {
+      group.visible =
+        !portrait ||
+        selected === 10 ||
+        i === (selected >= 0 && state.mix ? selected : journey.index);
+      if (i === 3) mesh.children[0].rotation.y = clock * 0.027;
       mesh.rotation.y = clock * 0.072 + i * 0.7;
       group.position.copy(
         orbit(
           dist[i],
-          angle + (clock * 0.0004 * (11 - i)) / 4 + Math.sin(i * 3.8) * 0.039,
+          angle + 0.047 * Math.sin(clock * 0.012 * (11 - i) + i * 3.8),
         ),
       );
     });
@@ -309,7 +322,7 @@ export function start(nodes: HTMLElement[], fail: () => void) {
       idx = selected === 10 ? 0 : Math.max(selected, 0),
       target = planets[idx].group.getWorldPosition(new V()),
       r = radii[idx];
-    const travel = tour.value;
+    const travel = tour.value * 0.12;
     const wide = new V(
         (portrait ? -6 : -15) * travel,
         (portrait ? -13 : 9) * travel,
@@ -335,20 +348,45 @@ export function start(nodes: HTMLElement[], fail: () => void) {
       close.copy(path(phase));
       aim.copy(path(phase + 0.32));
     }
-    camera.position.copy(wide).lerp(close, m);
-    camera.lookAt(
-      new V(
-        (portrait ? -3 : -12) * travel,
-        (portrait ? -11 : 0) * travel,
+    const center = new V(-12 * travel, 0, 0);
+    if (portrait) {
+      const world = planets[journey.index].group.getWorldPosition(new V());
+      const desired = Math.min(
+        innerWidth *
+          (journey.index === 6 ? 0.195 : journey.index === 3 ? 0.267 : 0.318),
+        innerHeight * (journey.index === 6 ? 0.134 : 0.174),
+      );
+      const radius = radii[journey.index];
+      const distance =
+        radius *
+        Math.hypot(
+          1,
+          innerHeight / (2 * desired * Math.tan((camera.fov * Math.PI) / 360)),
+        ) *
+        feature.zoom;
+      wide
+        .copy(world)
+        .addScaledVector(new V(-0.43, 0.075, 1).normalize(), distance);
+      center.copy(world);
+      camera.setViewOffset(
+        innerWidth,
+        innerHeight,
         0,
-      ).lerp(aim, m),
-    );
+        -innerHeight * 0.035,
+        innerWidth,
+        innerHeight,
+      );
+    } else if (camera.view?.enabled) camera.clearViewOffset();
+    belt.visible = !portrait || selected === 10;
+    camera.position.copy(wide).lerp(close, m);
+    camera.lookAt(center.lerp(aim, m));
     for (const obj of system.children)
-      if (obj instanceof T.Line) obj.material.opacity = 0.22 * (1 - m);
+      if (obj instanceof T.Line)
+        obj.material.opacity = portrait ? 0 : 0.17 * (1 - m);
     updateSpace(clock, travel, camera, portrait);
     camera.updateMatrixWorld();
-    stars.position.copy(camera.position);
-    if (m === 0)
+
+    if (m === 0 && !portrait)
       planets.forEach(({ group }, i) => {
         let p = group.getWorldPosition(new V()).project(camera),
           el = nodes[i],
@@ -359,6 +397,14 @@ export function start(nodes: HTMLElement[], fail: () => void) {
             -group
               .getWorldPosition(new V())
               .applyMatrix4(camera.matrixWorldInverse).z;
+        const dy =
+          innerHeight *
+          ((i === 0 ? 0.806 : i % 2 === 0 ? 0.76 : 0.402) - (1 - p.y) * 0.5);
+        el.style.setProperty("--dy", dy + "px");
+        el.style.setProperty(
+          "--lead",
+          Math.max(0, Math.abs(dy) - radii[i] * scale - 24) + "px",
+        );
         el.style.left = (p.x + 1) * 50 + "%";
         el.style.top = (1 - p.y) * 50 + "%";
         el.style.setProperty("--r", radii[i] * scale + "px");
@@ -378,6 +424,7 @@ export function start(nodes: HTMLElement[], fail: () => void) {
     renderer.dispose();
   });
   return {
+    refresh,
     pause(v: boolean) {
       paused = v;
       dirty = true;

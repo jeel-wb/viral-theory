@@ -1,10 +1,12 @@
+import { events } from "./events";
 import * as T from "three";
 export function space(
   scene: T.Scene,
   earth: T.Group,
+  texSize: number,
   tex: (s: string) => T.Texture,
 ) {
-  const galaxy = tex("stars_milky_way.jpg");
+  const galaxy = tex(texSize >= 8192 ? "milky8.jpg" : "stars_milky_way.jpg");
   const sky = new T.Mesh(
     new T.SphereGeometry(490, 96, 64),
     new T.ShaderMaterial({
@@ -16,8 +18,8 @@ export function space(
       fragmentShader: `varying vec2 coord;uniform sampler2D galaxy;
  void main(){
  vec3 g=pow(texture2D(galaxy,coord).rgb,vec3(.52));
- float cloud=exp(-abs(coord.y-.5)*21.);
- vec3 c=vec3(.012,.029,.066)+g*vec3(2.25,2.28,2.15)+cloud*vec3(.033,.056,.092);
+ 
+ vec3 c=vec3(.009,.016,.037)+g*vec3(1.65,1.59,1.56);
  gl_FragColor=vec4(c/(1.+.65*c),1.);}`,
     }),
   );
@@ -29,7 +31,7 @@ export function space(
     positions = [],
     colors = [],
     sizes = [];
-  for (let i = 0; i < 13500; i++) {
+  for (let i = 0; i < (innerWidth < 800 ? 5200 : 16500); i++) {
     const d = 35 + Math.random() * 220;
     positions.push(
       (Math.random() - 0.5) * d * 1.8,
@@ -38,7 +40,7 @@ export function space(
     );
     const color = new T.Color([0xffdfa3, 0xf9f6ff, 0xa3d9ff, 0xffffff][i % 4]);
     colors.push(color.r, color.g, color.b);
-    sizes.push(0.72 + Math.random() ** 7 * 2.6 + (i % 89 === 0 ? 8 : 0));
+    sizes.push(1.05 + Math.random() ** 7 * 1.6 + (i % 89 === 0 ? 8 : 0));
   }
   field.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
   field.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
@@ -57,7 +59,7 @@ export function space(
  void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;
  gl_PointSize=size*clamp(130./max(1.,-p.z),.65,1.45);
  tint=color*(.65+.23*sin(time*1.6+position.x))*smoothstep(5.,35.,-p.z);}`,
-        fragmentShader: `varying vec3 tint;void main(){vec2 q=abs(gl_PointCoord-.5)*2.;float r=length(q);float a=exp(-r*r*7.)+.36*exp(-min(q.x,q.y)*28.)*(1.-smoothstep(.0,1.,r));gl_FragColor=vec4(tint,a);}`,
+        fragmentShader: `varying vec3 tint;void main(){vec2 q=abs(gl_PointCoord-.5)*2.;float r=length(q);if(r>1.)discard;float a=exp(-r*r*7.)+.36*exp(-min(q.x,q.y)*28.)*(1.-smoothstep(.0,1.,r));gl_FragColor=vec4(tint,a);}`,
       }),
     ),
   );
@@ -104,10 +106,22 @@ export function space(
   sat.add(dish);
   const debris = new T.Group();
   scene.add(debris);
-  const stone = new T.IcosahedronGeometry(1, 2);
+  const stone = new T.IcosahedronGeometry(1, 5);
   const pos = stone.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const v = new T.Vector3().fromBufferAttribute(pos, i);
+    for (const center of [
+      [0.8, 0.6, 0],
+      [-0.6, 0, 0.8],
+      [0, -0.8, -0.6],
+    ]) {
+      const distance = v.distanceTo(new T.Vector3(...center));
+      v.multiplyScalar(
+        1 -
+          0.15 * Math.exp(-distance * distance * 38) +
+          0.054 * Math.exp(-((distance - 0.23) ** 2) * 290),
+      );
+    }
     v.multiplyScalar(
       1 +
         0.17 * Math.sin(6 * v.x + v.z) * Math.cos(v.y * 7) +
@@ -118,11 +132,13 @@ export function space(
   stone.computeVertexNormals();
   const material = new T.MeshStandardMaterial({
     map: moonMap,
+    bumpMap: moonMap,
+    bumpScale: 0.24,
     color: 0xbda690,
     roughness: 1,
     flatShading: true,
   });
-  for (let i = 0; i < 54; i++) {
+  for (let i = 0; i < (innerWidth < 800 ? 6 : 17); i++) {
     const rock = new T.Mesh(stone, material),
       z = 28 + Math.random() * 43;
     const k = (110 - z) / 110;
@@ -136,12 +152,15 @@ export function space(
     rock.rotation.set(i, i * 5, 2 * i);
     debris.add(rock);
   }
+  const effects = events(scene, stone, material);
   return (
     clock: number,
     travel: number,
     camera: T.Camera,
     portrait: boolean,
   ) => {
+    effects(clock, camera, !portrait);
+    debris.visible = !portrait;
     sky.position.copy(camera.position);
     sky.rotation.set(
       0.13 + travel * 0.075,

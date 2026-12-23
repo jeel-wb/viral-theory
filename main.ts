@@ -1,11 +1,20 @@
+import { controls, labels, journey, compact } from "./journey";
 import type { start } from "./scene";
 const $ = (id: string) => document.getElementById(id)!;
 const main = document.querySelector("main")!,
   articles = [...document.querySelectorAll("article")];
-const nodes = articles.slice(0, 10).map(({ id }) => {
+const nodes = articles.slice(0, 10).map(({ id }, i) => {
   const a = document.createElement("a");
   a.href = "#" + id;
-  a.innerHTML = "<span>" + id + "</span>";
+  a.innerHTML =
+    '<img alt="" src="/worlds/' +
+    id +
+    '.webp"><span>' +
+    labels[i] +
+    "<b>" +
+    id +
+    "</b></span>";
+  a.setAttribute("aria-label", labels[i] + " · " + id);
   $("targets").append(a);
   return a;
 });
@@ -53,7 +62,22 @@ onkeydown = (e) => {
 };
 let previous = 0,
   version = 0;
+controls(nodes, () => engine?.refresh());
+let closing = 0;
 function route() {
+  clearTimeout(closing);
+  if (
+    !location.hash &&
+    main.classList.contains("ready") &&
+    !paused &&
+    !main.classList.contains("flight")
+  ) {
+    main.classList.add("out");
+    closing = window.setTimeout(renderRoute, 290);
+  } else renderRoute();
+}
+function renderRoute() {
+  main.classList.remove("out");
   const token = ++version,
     key = location.hash.slice(1),
     item = articles.find((a) => a.id === (key === "why" ? "neptune" : key)),
@@ -63,28 +87,33 @@ function route() {
   main.style.setProperty(
     "--accent",
     [
-      "#ffc66d",
+      "#ffd397",
       "#dccbb6",
       "#ffce84",
-      "#65d9f5",
+      "#78dceb",
       "#ff9c7c",
       "#ffd09a",
       "#ffe2a6",
       "#91f0ff",
       "#9abaff",
       "#f0cbb4",
-    ][i] || "#ffc66d",
+    ][i] || "#ffd397",
   );
   main.classList.toggle("flight", key === "belt");
   articles.forEach((a) => (a.hidden = a !== item));
   const finish = () => {
     if (token !== version) return;
     if (item) {
+      main.dataset.effect = String(i % 4);
       main.classList.add("ready");
       $("back").focus({ preventScroll: true });
       main.scrollTop = key === "why" ? $("why").offsetTop - 80 : 0;
       if (i < 10) previous = i;
-    } else if (token > 1) nodes[previous].focus({ preventScroll: true });
+    } else if (token > 1)
+      (compact.matches && !journey.overview
+        ? $("featured")
+        : nodes[previous]
+      ).focus({ preventScroll: true });
   };
   if (engine) engine.go(key === "belt" ? 10 : i < 10 ? i : -1, finish);
   else finish();
@@ -135,3 +164,21 @@ form.onsubmit = async (e) => {
     button.disabled = false;
   }
 };
+
+document.addEventListener("pointermove", (e) => {
+  if (paused || e.pointerType !== "mouse") return;
+  const x = e.clientX / innerWidth - 0.5,
+    y = e.clientY / innerHeight - 0.5;
+  main.style.setProperty("--lean", x * 3 + "deg");
+  main.style.setProperty("--pitch", -y * 2 + "deg");
+  const button = (e.target as Element).closest<HTMLElement>("button,.cta");
+  if (button) {
+    const r = button.getBoundingClientRect();
+    button.style.translate =
+      (e.clientX - r.left - r.width / 2) * 0.06 +
+      "px " +
+      (e.clientY - r.top - r.height / 2) * 0.1 +
+      "px";
+    button.onpointerleave = () => (button.style.translate = "");
+  }
+});
