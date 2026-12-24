@@ -1,4 +1,3 @@
-import { controls, labels, journey, compact } from "./journey";
 import type { start } from "./scene";
 const $ = (id: string) => document.getElementById(id)!;
 const main = document.querySelector("main")!,
@@ -7,14 +6,8 @@ const nodes = articles.slice(0, 10).map(({ id }, i) => {
   const a = document.createElement("a");
   a.href = "#" + id;
   a.innerHTML =
-    '<img alt="" src="/worlds/' +
-    id +
-    '.webp"><span>' +
-    labels[i] +
-    "<b>" +
-    id +
-    "</b></span>";
-  a.setAttribute("aria-label", labels[i] + " · " + id);
+    '<img src="/worlds/' + id + '.webp" alt=""><span>' + id + "</span>";
+  a.setAttribute("aria-label", id + " facts");
   $("targets").append(a);
   return a;
 });
@@ -26,10 +19,6 @@ const icon = (path: string) =>
   '"/></svg>';
 $("menu").innerHTML =
   "Menu " + icon("M4 5h5v5H4zM15 5h5v5h-5zM4 15h5v5H4zM15 15h5v5h-5z");
-$("explore").innerHTML =
-  icon(
-    "M12 2a10 10 0 1 0 .01 0M8 16l2-6 6-2-2 6zM12 2v2M12 20v2M2 12h2M20 12h2",
-  ) + "Explore planets";
 $("back").innerHTML = icon("M19 12H5m6-6-6 6 6 6") + "Back";
 $("full").innerHTML = icon("M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7");
 $("dock").insertAdjacentHTML(
@@ -55,14 +44,14 @@ $("full").onclick = () =>
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen();
 if (!document.fullscreenEnabled) $("full").hidden = true;
-$("menu").onclick = $("explore").onclick = () => (location.hash = "directory");
+$("menu").onclick = () => (location.hash = "directory");
 $("back").onclick = () => (location.hash = "");
 onkeydown = (e) => {
   if (e.key === "Escape") location.hash = "";
 };
 let previous = 0,
   version = 0;
-controls(nodes, () => engine?.refresh());
+
 let closing = 0;
 function route() {
   clearTimeout(closing);
@@ -80,10 +69,11 @@ function renderRoute() {
   main.classList.remove("out");
   const token = ++version,
     key = location.hash.slice(1),
-    item = articles.find((a) => a.id === (key === "why" ? "neptune" : key)),
+    item = articles.find((a) => a.id === (key === "why" ? "about" : key)),
     i = item ? articles.indexOf(item) : -1;
   document.body.classList.toggle("open", !!item);
   main.classList.remove("ready");
+  if (item?.classList.contains("category")) previous = -1;
   main.style.setProperty(
     "--accent",
     [
@@ -110,10 +100,9 @@ function renderRoute() {
       main.scrollTop = key === "why" ? $("why").offsetTop - 80 : 0;
       if (i < 10) previous = i;
     } else if (token > 1)
-      (compact.matches && !journey.overview
-        ? $("featured")
-        : nodes[previous]
-      ).focus({ preventScroll: true });
+      (previous < 0 ? $("menu") : nodes[previous]).focus({
+        preventScroll: true,
+      });
   };
   if (engine) engine.go(key === "belt" ? 10 : i < 10 ? i : -1, finish);
   else finish();

@@ -8,7 +8,7 @@ Run `npm run build`. Deploy dist/client with dist/server/index.js as a module Wo
 
 ## Verification
 
-Run `node contact.test.js` for isolated HTTP tests. Start Vite with `npm run dev -- --port 5190`, then run `npm test` in another terminal with CHROMIUM set to the path to a Chromium binary (default /usr/bin/chromium). Screenshots go to qa/. The fallback test deliberately removes WebGL support. Use the directory for keyboard access or if a moving target leaves the frame. Escape returns to space. Drag the background to orbit.
+Run `node contact.test.js` for isolated HTTP tests. Start Vite with `npm run dev -- --port 5190`, then run `npm test` in another terminal with CHROMIUM set to the path to a Chromium binary (default /usr/bin/chromium). Screenshots go to evidence/. The fallback test deliberately removes WebGL support. Use the directory for keyboard access or if a moving target leaves the frame. Escape returns to space. Drag the background to orbit.
 
 ## Rights and content
 
@@ -25,8 +25,6 @@ The ten optional facts panels use the object radius values from NASA Eyes on the
 
 Render builds the main branch from the repository root using `npm ci && npm run build` and publishes `dist/client`. The canonical host is https://viral-theory.onrender.com/. A static deployment needs a separately hosted /api/contact endpoint for live mail. The form keeps typed values and reports failure if no delivery endpoint is available.
 
-The desktop overview uses spaced orbital labels. Portrait screens and narrow windows open on Earth. Swipe vertically or horizontally, scroll, use the arrow keys or press the previous and next buttons. The overview grid includes the Sun and nine worlds. Enter opens the focused destination. Escape closes it. Motion can be paused, including for reduced-motion users. On WebGL failure the site displays locally rendered planet thumbnails.
+Both portrait and landscape use the earlier solar system view. Planet links open NASA facts. The two service buttons lead to #offline (Design & Print Media, Branding & Strategy) and #digital (Social Media Marketing, Tech Development, Performance Marketing, SEO, Customised Solutions). Select each service to expand its PDF description and deliverables. About and Why Us use #about and #why. All contact buttons use #contact. The Sun retains the agency introduction.
 
-Solar System Scope CC BY 4.0 additions at https://www.solarsystemscope.com/textures/ are 8k_stars_milky_way.jpg (milky8.jpg), 2k_earth_clouds.jpg (earth_clouds.jpg) and 2k_saturn_ring_alpha.png (ring.png). The sky is tone mapped at runtime. The smaller panorama is used when the GPU cannot load the 8K map. The thumbnails in public/worlds are Three.js renders from these and the other credited maps. Galaxy spirals, star placement, asterism, meteors and collision effects are illustrative. The star field is not a celestial chart.
-
-Run `node qa/visual.mjs` with the local server on port 5190 for viewport captures. Linux tests default to /usr/bin/chromium. The headless tests use software WebGL. Avoid real delivery credentials while running the contact failure test.
+The fallback thumbnails are Three.js renders using the credited Solar System Scope maps. The included alternate textures milky8.jpg, earth_clouds.jpg and ring.png come from 8k_stars_milky_way.jpg, 2k_earth_clouds.jpg and 2k_saturn_ring_alpha.png under the same CC BY 4.0 terms.
