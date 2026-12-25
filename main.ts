@@ -1,3 +1,5 @@
+import { intro } from "./intro";
+const sceneReady = new Promise<void>((resolve) => intro(resolve));
 import type { start } from "./scene";
 const $ = (id: string) => document.getElementById(id)!;
 const main = document.querySelector("main")!,
@@ -21,12 +23,6 @@ $("menu").innerHTML =
   "Menu " + icon("M4 5h5v5H4zM15 5h5v5h-5zM4 15h5v5H4zM15 15h5v5h-5z");
 $("back").innerHTML = icon("M19 12H5m6-6-6 6 6 6") + "Back";
 $("full").innerHTML = icon("M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7");
-$("dock").insertAdjacentHTML(
-  "beforebegin",
-  '<div id="hint">' +
-    icon("M7 8a5 5 0 0 1 10 0v8a5 5 0 0 1-10 0zM12 7v4") +
-    "<span>Scroll to explore</span></div>",
-);
 function pause() {
   engine?.pause(paused);
   $("pause").innerHTML = icon(
@@ -124,7 +120,8 @@ if (
   fail();
 else
   import("./scene")
-    .then(({ start }) => {
+    .then(async ({ start }) => {
+      await sceneReady;
       engine = start(nodes, fail);
       if (location.hash) route();
     })

@@ -25,6 +25,14 @@ The ten optional facts panels use the object radius values from NASA Eyes on the
 
 Render builds the main branch from the repository root using `npm ci && npm run build` and publishes `dist/client`. The canonical host is https://viral-theory.onrender.com/. A static deployment needs a separately hosted /api/contact endpoint for live mail. The form keeps typed values and reports failure if no delivery endpoint is available.
 
-Both portrait and landscape use the earlier solar system view. Planet links open NASA facts. The two service buttons lead to #offline (Design & Print Media, Branding & Strategy) and #digital (Social Media Marketing, Tech Development, Performance Marketing, SEO, Customised Solutions). Select each service to expand its PDF description and deliverables. About and Why Us use #about and #why. All contact buttons use #contact. The Sun retains the agency introduction.
+Both portrait and landscape use the earlier solar system view. Planet links open NASA facts. Open Menu for links to #offline (Design & Print Media, Branding & Strategy) and #digital (Social Media Marketing, Tech Development, Performance Marketing, SEO, Customised Solutions). Select each service to expand its PDF description and deliverables. About and Why Us use #about and #why. All contact buttons use #contact. The Sun retains the agency introduction.
 
 The fallback thumbnails are Three.js renders using the credited Solar System Scope maps. The included alternate textures milky8.jpg, earth_clouds.jpg and ring.png come from 8k_stars_milky_way.jpg, 2k_earth_clouds.jpg and 2k_saturn_ring_alpha.png under the same CC BY 4.0 terms.
+
+## Opening sequence
+
+Home starts with a silent, inline 6.5-second H.264 render, followed by the client identity and the live solar system. The opening can be skipped with the on-screen button or Escape. Reduced motion and direct links go straight to the requested view. A blocked video falls through to the logo. The static header and menu use SVG artwork redrawn from the supplied client logo.
+
+The intro is an original rendering of Earth, Saturn and the Moon. No YouTube footage or audio is embedded. The landscape and portrait cameras are rendered separately, at 1920×1080 and 900×1600. The C++ renderer uses the credited CC BY 4.0 maps for day, clouds, rings, Moon, Saturn and stars. The 8K Milky Way is used where supported. The additional spiral galaxies are artistic procedural star clusters.
+
+Rebuild the optional videos on Linux with g++, FFmpeg with libx264, Python 3 and Pillow via `bash cinema/render.sh`. The MP4s are already included for regular deployments. To verify the intro locally run `node qa-intro.mjs` with Vite on port 5190, then `npm test` for reduced-motion navigation.

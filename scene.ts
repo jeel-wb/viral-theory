@@ -151,7 +151,12 @@ export function start(nodes: HTMLElement[], fail: () => void) {
         duration: 0.3,
       });
   });
-  const updateSpace = space(scene, planets[3].group, tex);
+  const updateSpace = space(
+    scene,
+    planets[3].group,
+    renderer.capabilities.maxTextureSize,
+    tex,
+  );
   const tour = { value: 0 };
   let destination = 0,
     dragY = 0;
@@ -290,7 +295,7 @@ export function start(nodes: HTMLElement[], fail: () => void) {
     id = requestAnimationFrame(draw);
     if (document.hidden || (paused && !dirty)) return;
     if (!paused && ++frames === 8 && now - startTime > 600)
-      renderer.setPixelRatio(0.8);
+      renderer.setPixelRatio(1);
     dirty = false;
     if (!paused) clock += Math.min(0.04, (now - last) / 1000);
     last = now;

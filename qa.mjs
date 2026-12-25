@@ -31,14 +31,15 @@ for (const [width, height] of [
 ]) {
   await p.setViewportSize({ width, height });
   await shot(width);
-  assert.equal(await p.locator("#dock .categories a:visible").count(), 2);
+  assert.equal(await p.locator("#dock .categories a:visible").count(), 0);
   console.log(width);
   if (width === 390 || width === 1440) {
     for (const [category, count] of [
       ["offline", 2],
       ["digital", 5],
     ]) {
-      const btn = p.locator('#dock a[href="#' + category + '"]');
+      await p.locator("#menu").click();
+      const btn = p.locator('#directory a[href="#' + category + '"]');
       if (width === 390) await btn.tap();
       else await btn.click();
       await p.waitForSelector("#" + category + ":visible");

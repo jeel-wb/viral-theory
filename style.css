@@ -745,3 +745,123 @@ body:not(.still) main.ready.out {
     padding: 0 8px;
   }
 }
+#cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000 url("/milky8.jpg") center/cover;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.48s;
+  isolation: isolate;
+}
+#cinema video,
+#cinema:before {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.38s;
+}
+#cinema:before {
+  content: "";
+  background: #000;
+}
+#cinema.playing video,
+#cinema.reveal:before {
+  opacity: 1;
+}
+#cinema.reveal video,
+#cinema.exit {
+  opacity: 0;
+}
+#cinema.exit {
+  pointer-events: none;
+}
+#cinema img {
+  position: relative;
+  width: min(73vw, 51vh, 520px);
+  opacity: 0;
+  transform: scale(0.89);
+  filter: blur(4px);
+  transition:
+    opacity 0.52s,
+    filter 0.55s,
+    transform 1.7s cubic-bezier(0.17, 0.82, 0.32, 1);
+}
+#cinema.reveal img {
+  filter: none;
+  opacity: 1;
+  transform: none;
+}
+#cinema button {
+  position: absolute;
+  bottom: max(4vh, env(safe-area-inset-bottom));
+  right: 4vw;
+  padding: 0 20px;
+  color: white;
+  background: #03050999;
+  border: 1px solid #ffffff50;
+  font-size: 13px;
+}
+#cinema.reveal button {
+  opacity: 0;
+  pointer-events: none;
+}
+header > img {
+  filter: drop-shadow(0 3px 7px #0009);
+  width: clamp(43px, 5vw, 76px);
+  pointer-events: none;
+}
+.menu-logo {
+  display: block;
+  width: 112px;
+  margin: 0 auto 24px;
+}
+#menu svg,
+#back svg,
+main small {
+  color: #fff;
+}
+#menu,
+#dock button,
+#back {
+  background: #08090dcc;
+  border-color: #ffffff3d;
+  color: #fafafa;
+}
+#menu:hover,
+#dock button:hover,
+#back:hover {
+  border-color: #ff193b;
+}
+main .cta,
+.categories a[href="#offline"] {
+  background: #e60020;
+  color: #fff !important;
+  border-color: #ff5369;
+  box-shadow: 0 4px #750217;
+}
+#targets a span {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+#targets a:hover span,
+#targets a:focus-visible span,
+.fallback #targets a span {
+  opacity: 1;
+}
+#targets a:hover span,
+#targets a:focus-visible span {
+  color: white;
+}
+#targets a:is(:hover, :focus-visible) {
+  box-shadow: 0 0 24px #ffffff2e;
+}
+@media (prefers-reduced-motion: reduce) {
+  #cinema {
+    display: none;
+  }
+}
