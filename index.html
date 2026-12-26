@@ -21,17 +21,17 @@
         playsinline
         muted
         preload="none"
-        aria-label="Earth, Saturn and the Moon"
+        aria-label="Big Bang, galaxies and the Milky Way"
       ></video
-      ><img
+      ><div id="signature"><img
         src="/client.svg"
         alt="Adarsh Tiwari Ventures. The Viral Theory. Where ambitions become reality."
-      /><button type="button">Skip intro</button>
+      /></div><button type="button">Skip intro</button>
     </div>
     <div id="experience">
       <canvas aria-hidden="true"></canvas>
       <header>
-        <img src="/mark.svg" alt="The Viral Theory" width="58" /><button
+        <img src="/lockup.svg" alt="The Viral Theory" width="172" /><button
           id="menu"
         >
           Menu
@@ -43,7 +43,7 @@
       <div id="targets"></div>
       <div id="dock">
         <button id="pause" aria-label="Pause motion">Ⅱ</button>
-        <button id="full" aria-label="Full screen">
+        <button id="explore">Solar system overview</button><button id="full" aria-label="Full screen">
           <svg width="18" height="18" stroke="currentColor" fill="none">
             <path d="M1 6V1H6M12 1H17V6M17 12V17H12M6 17H1V12" />
           </svg>
@@ -51,9 +51,45 @@
       </div>
       <main>
         <button id="back">× &nbsp; Back</button>
-        <article id="sun">
-          <small>Sun</small>
-          <details class="facts">
+        <article id="about" data-world="sun" data-title="About Us">
+<small>sun · About Us</small>
+
+          <h2>Marketing is about people. We never forget that.</h2>
+          <p>
+            Somewhere in the rush of dashboards, automation and AI, marketing
+            started to forget who it was for. Behind every click, every scroll
+            and every purchase is a person who felt something first.
+          </p>
+          <p>
+            At The Viral Theory, we love data. We use it to plan, to test and to
+            prove what’s working. But we’ve learned that numbers only tell you
+            what people did. To understand why they did it, you have to
+            understand how they feel. That is where we begin.
+          </p>
+          <p>
+            Most agencies do it differently. They chase whatever is trending
+            this week, or copy what worked for another brand and hope it works
+            again. We’ve seen how that story usually ends:
+          </p>
+          <p>
+            1. Borrowed success rarely repeats. What worked for someone else was
+            built for their product and their people, not yours.
+          </p>
+          <p>
+            2. Every product has its own story. You can’t market something well
+            until you truly understand it.
+          </p>
+          <p>
+            3. Data alone leaves out half the picture. Numbers show what people
+            respond to. Emotion explains why.
+          </p>
+          <p>
+            So we do it the slower, more honest way. Every plan we make is built
+            around your brand, backed by evidence, and shaped by what your
+            audience actually feels.
+          </p>
+          <a class="cta" href="#why">Why Us?</a>
+<details class="facts">
             <summary>Sun facts</summary>
             <dl>
               <div>
@@ -75,18 +111,18 @@
               >
             </div>
           </details>
-          <h1>Data finds your people. Emotion wins them.</h1>
-          <p>
-            We’re The Viral Theory, a marketing agency that pairs hard numbers
-            with real human feeling, so your brand doesn’t just get seen. It
-            gets remembered.
-          </p>
-          <a class="cta" href="#contact">Start Your Growth Story</a>
-          <a href="#services">See What We Do</a>
-        </article>
-        <article id="mercury">
-          <small>Mercury</small>
-          <details class="facts" open>
+</article>
+<article id="services" data-world="mercury" data-title="Services">
+<small>mercury · Services</small>
+
+          <h2>What we do</h2>
+          <p>Everything your brand needs to be noticed, trusted and chosen.</p>
+          <nav class="categories" aria-label="Service categories">
+            <a href="#offline">Offline Services</a
+            ><a href="#digital">Digital Services</a>
+          </nav>
+        
+<details class="facts">
             <summary>Mercury facts</summary>
             <dl>
               <div>
@@ -119,11 +155,39 @@
               >
             </div>
           </details>
-          <a class="cta" href="#services">What we do</a>
-        </article>
-        <article id="venus">
-          <small>Venus</small>
-          <details class="facts" open>
+</article>
+<article id="why" data-world="venus" data-title="Why Us?">
+<small>venus · Why Us?</small>
+<h2>Where data meets emotion.</h2>
+          <p>
+            Plenty of agencies can post content and run ads. What we offer is
+            marketing that feels right to your audience and is checked against
+            real numbers. Here is how we work.
+          </p>
+          <nav class="categories" aria-label="Service categories">
+            <a href="#offline">Offline Services</a
+            ><a href="#digital">Digital Services</a>
+          </nav>
+        <h3>Why brands choose us</h3>
+          <p>
+            Decisions backed by data. We measure everything and act on what the
+            numbers say.
+          </p>
+          <p>
+            Creativity led by emotion. We shape every campaign around what your
+            audience feels, not just what they click.
+          </p>
+          <p>
+            Never copy-paste. No templates and no borrowed playbooks. Every plan
+            starts with your product.
+          </p>
+          <p>
+            Always evolving. We test, learn and improve, so your results keep
+            growing.
+          </p>
+          <a class="cta" href="#contact">Let’s Talk</a>
+        
+<details class="facts">
             <summary>Venus facts</summary>
             <dl>
               <div>
@@ -156,11 +220,38 @@
               >
             </div>
           </details>
-          <a class="cta" href="#services">What we do</a>
-        </article>
-        <article id="earth">
-          <small>Earth</small>
-          <details class="facts" open>
+</article>
+<article id="contact" data-world="earth" data-title="Contact Us">
+<small>earth · Contact Us</small>
+
+          <h2>Have a brand you believe in? Let’s grow it together.</h2>
+          <p>Tell us your story. We’ll show you where it can go.</p>
+          <form>
+            <label
+              >Name<input
+                name="name"
+                required
+                maxlength="100"
+                autocomplete="name" /></label
+            ><label
+              >Email<input
+                name="email"
+                type="email"
+                required
+                maxlength="254"
+                autocomplete="email" /></label
+            ><label
+              >Message<textarea
+                name="message"
+                required
+                maxlength="3000"
+              ></textarea></label
+            ><input hidden name="website" tabindex="-1" /><button class="cta">
+              Let’s Talk</button
+            ><output role="status"></output>
+          </form>
+        
+<details class="facts">
             <summary>Earth facts</summary>
             <dl>
               <div>
@@ -193,11 +284,28 @@
               >
             </div>
           </details>
-          <a class="cta" href="#services">What we do</a>
-        </article>
-        <article id="mars">
-          <small>Mars</small>
-          <details class="facts" open>
+</article>
+<article id="process" data-world="mars" data-title="Our Process">
+<small>mars · Our Process</small>
+<h2>How we work</h2>
+          <p>
+            1. Understand. We start by listening: your product, your industry
+            and the people you want to reach.
+          </p>
+          <p>
+            2. Discover. We look for the place where your product and your
+            audience fit best, and let the data guide us there.
+          </p>
+          <p>
+            3. Ideate. We come up with several ways to tell your story, and test
+            them before we commit.
+          </p>
+          <p>
+            4. Evolve. We launch, watch closely and keep improving. A campaign
+            is never really finished.
+          </p>
+          <a class="cta" href="#contact">Let’s Talk</a>
+<details class="facts">
             <summary>Mars facts</summary>
             <dl>
               <div>
@@ -230,203 +338,11 @@
               >
             </div>
           </details>
-          <a class="cta" href="#services">What we do</a>
-        </article>
-        <article id="jupiter">
-          <small>Jupiter</small>
-          <details class="facts" open>
-            <summary>Jupiter facts</summary>
-            <dl>
-              <div>
-                <dt>Object type</dt>
-                <dd>Planet</dd>
-              </div>
-              <div>
-                <dt>NASA Eyes model radius</dt>
-                <dd>71,492 km</dd>
-              </div>
-              <div>
-                <dt>Orbit around the Sun</dt>
-                <dd>11.86 Earth years</dd>
-              </div>
-            </dl>
-            <div>
-              Sources ·
-              <a
-                href="https://eyes.nasa.gov/apps/solar-system/#/home"
-                target="_blank"
-                rel="noopener"
-                >NASA Eyes</a
-              >
-              ·
-              <a
-                href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
-                target="_blank"
-                rel="noopener"
-                >JPL orbital data</a
-              >
-            </div>
-          </details>
-          <a class="cta" href="#services">What we do</a>
-        </article>
-        <article id="saturn">
-          <small>Saturn</small>
-          <details class="facts" open>
-            <summary>Saturn facts</summary>
-            <dl>
-              <div>
-                <dt>Object type</dt>
-                <dd>Planet</dd>
-              </div>
-              <div>
-                <dt>NASA Eyes model radius</dt>
-                <dd>60,268 km</dd>
-              </div>
-              <div>
-                <dt>Orbit around the Sun</dt>
-                <dd>29.45 Earth years</dd>
-              </div>
-            </dl>
-            <div>
-              Sources ·
-              <a
-                href="https://eyes.nasa.gov/apps/solar-system/#/home"
-                target="_blank"
-                rel="noopener"
-                >NASA Eyes</a
-              >
-              ·
-              <a
-                href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
-                target="_blank"
-                rel="noopener"
-                >JPL orbital data</a
-              >
-            </div>
-          </details>
-          <a class="cta" href="#services">What we do</a>
-        </article>
-        <article id="uranus">
-          <small>Uranus</small>
-          <details class="facts" open>
-            <summary>Uranus facts</summary>
-            <dl>
-              <div>
-                <dt>Object type</dt>
-                <dd>Planet</dd>
-              </div>
-              <div>
-                <dt>NASA Eyes model radius</dt>
-                <dd>25,559 km</dd>
-              </div>
-              <div>
-                <dt>Orbit around the Sun</dt>
-                <dd>84.02 Earth years</dd>
-              </div>
-            </dl>
-            <div>
-              Sources ·
-              <a
-                href="https://eyes.nasa.gov/apps/solar-system/#/home"
-                target="_blank"
-                rel="noopener"
-                >NASA Eyes</a
-              >
-              ·
-              <a
-                href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
-                target="_blank"
-                rel="noopener"
-                >JPL orbital data</a
-              >
-            </div>
-          </details>
-          <a class="cta" href="#services">What we do</a>
-        </article>
-        <article id="neptune">
-          <small>Neptune</small>
-          <details class="facts" open>
-            <summary>Neptune facts</summary>
-            <dl>
-              <div>
-                <dt>Object type</dt>
-                <dd>Planet</dd>
-              </div>
-              <div>
-                <dt>NASA Eyes model radius</dt>
-                <dd>24,764 km</dd>
-              </div>
-              <div>
-                <dt>Orbit around the Sun</dt>
-                <dd>164.79 Earth years</dd>
-              </div>
-            </dl>
-            <div>
-              Sources ·
-              <a
-                href="https://eyes.nasa.gov/apps/solar-system/#/home"
-                target="_blank"
-                rel="noopener"
-                >NASA Eyes</a
-              >
-              ·
-              <a
-                href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
-                target="_blank"
-                rel="noopener"
-                >JPL orbital data</a
-              >
-            </div>
-          </details>
-          <a class="cta" href="#services">What we do</a>
-        </article>
-        <article id="pluto">
-          <small>Pluto</small>
-          <details class="facts" open>
-            <summary>Pluto facts</summary>
-            <dl>
-              <div>
-                <dt>Object type</dt>
-                <dd>Dwarf planet</dd>
-              </div>
-              <div>
-                <dt>NASA Eyes model radius</dt>
-                <dd>1,187 km</dd>
-              </div>
-              <div>
-                <dt>Orbit around the Sun</dt>
-                <dd>247.92 Earth years</dd>
-              </div>
-            </dl>
-            <div>
-              Sources ·
-              <a
-                href="https://eyes.nasa.gov/apps/solar-system/#/home"
-                target="_blank"
-                rel="noopener"
-                >NASA Eyes</a
-              >
-              ·
-              <a
-                href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
-                target="_blank"
-                rel="noopener"
-                >JPL orbital data</a
-              >
-            </div>
-          </details>
-          <a class="cta" href="#services">What we do</a>
-        </article>
-        <article id="services">
-          <h2>What we do</h2>
-          <p>Everything your brand needs to be noticed, trusted and chosen.</p>
-          <nav class="categories" aria-label="Service categories">
-            <a href="#offline">Offline Services</a
-            ><a href="#digital">Digital Services</a>
-          </nav>
-        </article>
-        <article id="offline" class="category">
-          <small>What we do</small>
+</article>
+<article id="offline" data-world="jupiter" data-title="Offline Services" class="category">
+<small>jupiter · Offline Services</small>
+
+          
           <h2>Physical / Offline Services</h2>
           <details class="offer" open>
             <summary>Design &amp; Print Media</summary>
@@ -460,9 +376,45 @@
           <nav class="categories" aria-label="Service categories">
             <a href="#digital">Digital Services</a>
           </nav>
-        </article>
-        <article id="digital" class="category">
-          <small>What we do</small>
+        
+<details class="facts">
+            <summary>Jupiter facts</summary>
+            <dl>
+              <div>
+                <dt>Object type</dt>
+                <dd>Planet</dd>
+              </div>
+              <div>
+                <dt>NASA Eyes model radius</dt>
+                <dd>71,492 km</dd>
+              </div>
+              <div>
+                <dt>Orbit around the Sun</dt>
+                <dd>11.86 Earth years</dd>
+              </div>
+            </dl>
+            <div>
+              Sources ·
+              <a
+                href="https://eyes.nasa.gov/apps/solar-system/#/home"
+                target="_blank"
+                rel="noopener"
+                >NASA Eyes</a
+              >
+              ·
+              <a
+                href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
+                target="_blank"
+                rel="noopener"
+                >JPL orbital data</a
+              >
+            </div>
+          </details>
+</article>
+<article id="digital" data-world="saturn" data-title="Digital Services" class="category">
+<small>saturn · Digital Services</small>
+
+          
           <h2>Digital Services</h2>
           <details class="offer" open>
             <summary>Social Media Marketing</summary>
@@ -538,116 +490,189 @@
           <nav class="categories" aria-label="Service categories">
             <a href="#offline">Offline Services</a>
           </nav>
-        </article>
-        <article id="about">
-          <h2>Marketing is about people. We never forget that.</h2>
-          <p>
-            Somewhere in the rush of dashboards, automation and AI, marketing
-            started to forget who it was for. Behind every click, every scroll
-            and every purchase is a person who felt something first.
-          </p>
-          <p>
-            At The Viral Theory, we love data. We use it to plan, to test and to
-            prove what’s working. But we’ve learned that numbers only tell you
-            what people did. To understand why they did it, you have to
-            understand how they feel. That is where we begin.
-          </p>
-          <p>
-            Most agencies do it differently. They chase whatever is trending
-            this week, or copy what worked for another brand and hope it works
-            again. We’ve seen how that story usually ends:
-          </p>
-          <p>
-            1. Borrowed success rarely repeats. What worked for someone else was
-            built for their product and their people, not yours.
-          </p>
-          <p>
-            2. Every product has its own story. You can’t market something well
-            until you truly understand it.
-          </p>
-          <p>
-            3. Data alone leaves out half the picture. Numbers show what people
-            respond to. Emotion explains why.
-          </p>
-          <p>
-            So we do it the slower, more honest way. Every plan we make is built
-            around your brand, backed by evidence, and shaped by what your
-            audience actually feels.
-          </p>
-          <h2 id="why">Where data meets emotion.</h2>
-          <p>
-            Plenty of agencies can post content and run ads. What we offer is
-            marketing that feels right to your audience and is checked against
-            real numbers. Here is how we work.
-          </p>
-          <h3>How we work</h3>
-          <p>
-            1. Understand. We start by listening: your product, your industry
-            and the people you want to reach.
-          </p>
-          <p>
-            2. Discover. We look for the place where your product and your
-            audience fit best, and let the data guide us there.
-          </p>
-          <p>
-            3. Ideate. We come up with several ways to tell your story, and test
-            them before we commit.
-          </p>
-          <p>
-            4. Evolve. We launch, watch closely and keep improving. A campaign
-            is never really finished.
-          </p>
-          <h3>Why brands choose us</h3>
-          <p>
-            Decisions backed by data. We measure everything and act on what the
-            numbers say.
-          </p>
-          <p>
-            Creativity led by emotion. We shape every campaign around what your
-            audience feels, not just what they click.
-          </p>
-          <p>
-            Never copy-paste. No templates and no borrowed playbooks. Every plan
-            starts with your product.
-          </p>
-          <p>
-            Always evolving. We test, learn and improve, so your results keep
-            growing.
-          </p>
+        
+<details class="facts">
+            <summary>Saturn facts</summary>
+            <dl>
+              <div>
+                <dt>Object type</dt>
+                <dd>Planet</dd>
+              </div>
+              <div>
+                <dt>NASA Eyes model radius</dt>
+                <dd>60,268 km</dd>
+              </div>
+              <div>
+                <dt>Orbit around the Sun</dt>
+                <dd>29.45 Earth years</dd>
+              </div>
+            </dl>
+            <div>
+              Sources ·
+              <a
+                href="https://eyes.nasa.gov/apps/solar-system/#/home"
+                target="_blank"
+                rel="noopener"
+                >NASA Eyes</a
+              >
+              ·
+              <a
+                href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
+                target="_blank"
+                rel="noopener"
+                >JPL orbital data</a
+              >
+            </div>
+          </details>
+</article>
+<article id="solutions" data-world="uranus" data-title="Customised Solutions">
+<small>uranus · Customised Solutions</small>
+
+            <h3>Your goals are unique. Your plan should be too.</h3>
+            <p>
+              Not every business fits a package. Tell us where you are and where
+              you want to be, and we’ll build the path.
+            </p>
+            <ul>
+              <li>Tailor-made plans for your stage and budget</li>
+              <li>Mix-and-match combinations of our services</li>
+              <li>Marketing consulting and brand audits</li>
+              <li>Hands-on support for launches and rebrands</li>
+            </ul>
           <a class="cta" href="#contact">Let’s Talk</a>
-        </article>
-        <article id="contact">
-          <h2>Have a brand you believe in? Let’s grow it together.</h2>
-          <p>Tell us your story. We’ll show you where it can go.</p>
-          <form>
-            <label
-              >Name<input
-                name="name"
-                required
-                maxlength="100"
-                autocomplete="name" /></label
-            ><label
-              >Email<input
-                name="email"
-                type="email"
-                required
-                maxlength="254"
-                autocomplete="email" /></label
-            ><label
-              >Message<textarea
-                name="message"
-                required
-                maxlength="3000"
-              ></textarea></label
-            ><input hidden name="website" tabindex="-1" /><button class="cta">
-              Let’s Talk</button
-            ><output role="status"></output>
-          </form>
-        </article>
-        <article id="directory">
-          <img class="menu-logo" src="/client.svg" alt="The Viral Theory" />
+<details class="facts">
+            <summary>Uranus facts</summary>
+            <dl>
+              <div>
+                <dt>Object type</dt>
+                <dd>Planet</dd>
+              </div>
+              <div>
+                <dt>NASA Eyes model radius</dt>
+                <dd>25,559 km</dd>
+              </div>
+              <div>
+                <dt>Orbit around the Sun</dt>
+                <dd>84.02 Earth years</dd>
+              </div>
+            </dl>
+            <div>
+              Sources ·
+              <a
+                href="https://eyes.nasa.gov/apps/solar-system/#/home"
+                target="_blank"
+                rel="noopener"
+                >NASA Eyes</a
+              >
+              ·
+              <a
+                href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
+                target="_blank"
+                rel="noopener"
+                >JPL orbital data</a
+              >
+            </div>
+          </details>
+</article>
+<article id="branding" data-world="neptune" data-title="Branding & Strategy">
+<small>neptune · Branding & Strategy</small>
+
+            <h3>Become a brand people believe in.</h3>
+            <p>
+              Before the logo and the colours, we work out who you are and why
+              anyone should care.
+            </p>
+            <ul>
+              <li>Brand positioning, voice and messaging</li>
+              <li>Logo and visual identity</li>
+              <li>Market, competitor and audience research</li>
+              <li>Go-to-market and growth roadmaps</li>
+            </ul>
+          <a class="cta" href="#contact">Let’s Talk</a>
+<details class="facts">
+            <summary>Neptune facts</summary>
+            <dl>
+              <div>
+                <dt>Object type</dt>
+                <dd>Planet</dd>
+              </div>
+              <div>
+                <dt>NASA Eyes model radius</dt>
+                <dd>24,764 km</dd>
+              </div>
+              <div>
+                <dt>Orbit around the Sun</dt>
+                <dd>164.79 Earth years</dd>
+              </div>
+            </dl>
+            <div>
+              Sources ·
+              <a
+                href="https://eyes.nasa.gov/apps/solar-system/#/home"
+                target="_blank"
+                rel="noopener"
+                >NASA Eyes</a
+              >
+              ·
+              <a
+                href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
+                target="_blank"
+                rel="noopener"
+                >JPL orbital data</a
+              >
+            </div>
+          </details>
+</article>
+<article id="theory" data-world="pluto" data-title="The Viral Theory">
+<small>pluto · The Viral Theory</small>
+
+          <h1>Data finds your people. Emotion wins them.</h1>
+          <p>
+            We’re The Viral Theory, a marketing agency that pairs hard numbers
+            with real human feeling, so your brand doesn’t just get seen. It
+            gets remembered.
+          </p>
+          <a class="cta" href="#contact">Start Your Growth Story</a>
+          <a href="#services">See What We Do</a>
+        
+<details class="facts">
+            <summary>Pluto facts</summary>
+            <dl>
+              <div>
+                <dt>Object type</dt>
+                <dd>Dwarf planet</dd>
+              </div>
+              <div>
+                <dt>NASA Eyes model radius</dt>
+                <dd>1,187 km</dd>
+              </div>
+              <div>
+                <dt>Orbit around the Sun</dt>
+                <dd>247.92 Earth years</dd>
+              </div>
+            </dl>
+            <div>
+              Sources ·
+              <a
+                href="https://eyes.nasa.gov/apps/solar-system/#/home"
+                target="_blank"
+                rel="noopener"
+                >NASA Eyes</a
+              >
+              ·
+              <a
+                href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
+                target="_blank"
+                rel="noopener"
+                >JPL orbital data</a
+              >
+            </div>
+          </details>
+</article>
+<article id="directory">
+          <img class="menu-logo" src="/lockup.svg" alt="The Viral Theory" />
           <nav>
-            <a href="#">Home</a><a href="#sun">The Viral Theory</a
+            <a href="#">Home</a><a href="#theory">The Viral Theory</a
             ><a href="#about">About</a><a href="#why">Why Us</a
             ><a href="#contact">Let’s Talk</a>
           </nav>

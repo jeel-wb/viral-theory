@@ -1,41 +1,72 @@
-export const labels = [
-  "The Viral Theory",
-  "Social Media Marketing",
-  "Design & Print Media",
-  "Tech Development",
-  "Branding & Strategy",
-  "Performance Marketing",
-  "SEO",
-  "Customised Solutions",
-  "About & Process",
-  "Contact",
-];
-export const compact = matchMedia(
-  "(max-width: 959px), (orientation: portrait)",
+import "./compact.css";
+export const labels = Array.from(
+  document.querySelectorAll<HTMLElement>("article[data-world]"),
+  (a) => a.dataset.title!,
 );
-export const journey = { index: 3, overview: false };
+export const compact = matchMedia(
+  "(max-width: 1100px), (orientation: portrait), (pointer: coarse) and (max-width: 1366px)",
+);
+export const journey = {
+  index: 3,
+  overview: false,
+  select: (_i: number) => {},
+};
 export function controls(nodes: HTMLAnchorElement[], refresh: () => void) {
   const body = document.body;
-  body.insertAdjacentHTML(
+  document.getElementById("experience")!.insertAdjacentHTML(
     "beforeend",
-    `<div id="intro"><strong>THE VIRAL THEORY</strong><div>Data finds your people. <em>Emotion wins them.</em></div><p>Explore our universe of branding, marketing, design and technology. Each world represents a different way to grow your brand.</p></div>
-<nav id="journey" aria-label="Worlds"><button aria-label="Previous world" id="prev">‹</button><a id="featured" aria-live="polite"></a><button aria-label="Next world" id="next">›</button></nav>`,
+    `<div id="world-stage">
+       <section id="world-copy" aria-live="polite" aria-atomic="true">
+        <div id="world-kind"></div><h1 id="world-title"></h1><p id="world-text"></p>
+       </section>
+       <nav id="world-switch" aria-label="Worlds">
+        <button id="prev" type="button"></button>
+        <a id="featured"></a>
+        <button id="next" type="button"></button>
+       </nav>
+     </div>`,
   );
+  const descriptions = [
+    "Marketing is about people. We never forget that.",
+    "Everything your brand needs to be noticed, trusted and chosen.",
+    "What we offer is marketing that feels right to your audience and is checked against real numbers.",
+    "Have a brand you believe in? Let’s grow it together.",
+    "We start by listening: your product, your industry and the people you want to reach.",
+    "Good design is felt before it is understood. We make every visual worth remembering.",
+    "Content people actually stop for. Websites that feel good and convert.",
+    "Tell us where you are and where you want to be, and we’ll build the path.",
+    "Before the logo and the colours, we work out who you are and why anyone should care.",
+    "Data finds your people. Emotion wins them.",
+  ];
   const el = (s: string) => document.getElementById(s)!;
   const current = el("featured") as HTMLAnchorElement;
   const explore = el("explore"),
     original = explore.innerHTML;
   function sync() {
-    const small = compact.matches;
+    const small = compact.matches && !body.classList.contains("fallback");
     const grid = small && journey.overview;
     body.classList.toggle("grid", grid);
     body.classList.toggle("single", small && !grid);
     current.href = nodes[journey.index].href;
-    current.innerHTML =
-      "<small>" +
-      nodes[journey.index].hash.slice(1) +
-      "</small>" +
-      labels[journey.index];
+    const i = journey.index;
+    const world = nodes[i].hash.slice(1);
+    current.textContent = labels[i];
+    current.setAttribute("aria-label", world + " · " + labels[i]);
+    el("world-title").textContent = world;
+    el("world-title").classList.toggle("long", world.length >= 7);
+    el("world-kind").textContent =
+      i === 0 ? "Star" : i === 9 ? "Dwarf planet" : "Planet";
+    el("world-text").textContent = descriptions[i];
+    for (const side of ["prev", "next"]) {
+      const name = nodes[(i + (side === "prev" ? 9 : 1)) % 10].hash.slice(1);
+      const btn = el(side);
+      btn.innerHTML =
+        '<img alt="" src="/worlds/' + name + '.webp"><span>' + name + "</span>";
+      btn.setAttribute(
+        "aria-label",
+        (side === "prev" ? "Previous" : "Next") + " world: " + name,
+      );
+    }
     explore.innerHTML = small
       ? grid
         ? "Return to journey"
@@ -47,18 +78,34 @@ export function controls(nodes: HTMLAnchorElement[], refresh: () => void) {
     });
     refresh();
   }
+  journey.select = (i) => {
+    journey.index = i;
+    sync();
+  };
   function step(d: number) {
-    if (!compact.matches || journey.overview || location.hash) return;
+    if (
+      !body.classList.contains("single") ||
+      location.hash ||
+      document.getElementById("cinema")
+    )
+      return;
     journey.index = (journey.index + d + 10) % 10;
     sync();
-    if (!body.classList.contains("still"))
-      current.animate(
+    if (!body.classList.contains("still")) {
+      document
+        .querySelector("canvas")
+        ?.animate([{ opacity: 0.38 }, { opacity: 1 }], {
+          duration: 320,
+          easing: "ease-out",
+        });
+      el("world-copy").animate(
         [
           { opacity: 0.3, transform: "translateY(6px)" },
           { opacity: 1, transform: "none" },
         ],
         { duration: 360 },
       );
+    }
   }
   el("prev").onclick = () => step(-1);
   el("next").onclick = () => step(1);
@@ -93,7 +140,7 @@ export function controls(nodes: HTMLAnchorElement[], refresh: () => void) {
     { passive: true },
   );
   addEventListener("keydown", (e) => {
-    if (e.key.startsWith("Arrow"))
+    if (e.key.startsWith("Arrow") && !e.repeat)
       step(["ArrowUp", "ArrowLeft"].includes(e.key) ? -1 : 1);
   });
   addEventListener(

@@ -28,16 +28,10 @@ await p.addInitScript(() => {
 await p.goto(url);
 await p.waitForSelector("#cinema.playing", { state: "attached" });
 console.log("video started");
-await p.waitForSelector("#cinema.reveal", { state: "attached" });
-await p.waitForTimeout(720);
-assert.ok(
-  await p
-    .locator("#cinema img")
-    .evaluate(
-      (i) => i.naturalWidth > 0 && Number(getComputedStyle(i).opacity) > 0.9,
-    ),
-);
-await p.screenshot({ path: "evidence/logo.png" });
+assert.equal(await p.locator("#sound").count(),0);
+assert.equal(await p.locator("video").evaluate(v=>v.muted),true);
+assert.ok(await p.locator("video").evaluate(v=>v.duration > 7.9 && v.duration <= 8));
+assert.equal(await p.locator("#cinema.reveal").count(),0);
 await p.waitForSelector("#cinema", { state: "detached" });
 const trail = await p.evaluate(() => window.trail);
 console.log(trail);
@@ -49,7 +43,7 @@ await p.setViewportSize({ width: 390, height: 844 });
 await p.goto(url);
 await p.waitForSelector("#cinema.playing", { state: "attached" });
 assert.match(await p.locator("video").getAttribute("src"), /tall/);
-await p.locator("#cinema button").click();
+await p.locator("#cinema button:first-of-type").click();
 await p.waitForSelector("#cinema", { state: "detached" });
 await p.goto(url + "/?direct#digital");
 await p.waitForSelector("#digital:visible");

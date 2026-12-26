@@ -21,7 +21,7 @@ export function intro(prepare: () => void) {
     film.pause();
     stage.classList.add("exit");
     app.inert = false;
-    if (document.activeElement === skip)
+    if (stage.contains(document.activeElement))
       document.getElementById("menu")?.focus({ preventScroll: true });
     setTimeout(() => {
       stage.remove();
@@ -37,25 +37,27 @@ export function intro(prepare: () => void) {
   function reveal() {
     if (branded || finished) return;
     branded = true;
-    window.setTimeout(prepare, 1350);
+    film.pause();
+    skip.disabled = true;
+    window.setTimeout(prepare, 750);
     clearTimeout(timer);
     stage.classList.add("reveal");
-    timer = window.setTimeout(finish, 2550);
+    timer = window.setTimeout(finish, 1600);
   }
   skip.onclick = finish;
   addEventListener("hashchange", finish);
   addEventListener("keydown", escape);
   film.muted = true;
-  film.onended = reveal;
+  film.onended = finish;
   film.onerror = reveal;
   film.onplaying = () => {
     if (!finished && !branded) {
       stage.classList.add("playing");
       clearTimeout(timer);
-      timer = window.setTimeout(reveal, 11000);
+      timer = window.setTimeout(finish, 8500);
     }
   };
   timer = window.setTimeout(reveal, 4000);
-  film.src = innerHeight > innerWidth ? "/intro-tall.mp4" : "/intro-wide.mp4";
+  film.src = innerHeight * 1.33 > innerWidth ? "/intro-tall.mp4" : "/intro-wide.mp4";
   film.play().catch(reveal);
 }

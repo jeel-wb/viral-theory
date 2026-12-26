@@ -197,7 +197,9 @@ export function space(
     travel: number,
     camera: T.Camera,
     portrait: boolean,
+    isolated: boolean,
   ) => {
+    sat.visible = moon.visible = debris.visible = !isolated;
     sky.position.copy(camera.position);
     galaxies.position.copy(camera.position);
     galaxies.rotation.z = portrait ? 1.28 : 0;

@@ -18,7 +18,7 @@ p.on("console", (m) => {
   if (m.type() === "error") errors.push(m.text());
 });
 await p.goto(process.env.URL || "http://localhost:5190");
-await p.waitForSelector("#targets a[style]");
+await p.waitForSelector("#targets a[style]:visible");
 const shot = async (name) => {
   await p.waitForTimeout(600);
   await p.screenshot({ path: "evidence/" + name + ".png" });
@@ -59,10 +59,11 @@ for (const [width, height] of [
     }
   }
 }
-assert.equal(await p.locator("article:nth-of-type(-n+10) .offer").count(), 0);
+assert.equal(await p.locator(".offer").count(), 7);
 for (const id of ["earth", "venus", "pluto"]) {
   await p.locator('#targets [href="#' + id + '"]').click();
-  await p.waitForSelector("#" + id + " .facts dl:visible");
+  await p.locator("article:visible .facts summary").click();
+  await p.waitForSelector("article:visible .facts dl:visible");
   await p.keyboard.press("Escape");
   await p.waitForSelector("#dock");
   console.log(id, "facts passed");

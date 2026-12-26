@@ -1,16 +1,22 @@
+import {setupCards,showCard} from "./cards";
+import { controls, journey } from "./journey";
 import { intro } from "./intro";
 const sceneReady = new Promise<void>((resolve) => intro(resolve));
 import type { start } from "./scene";
 const $ = (id: string) => document.getElementById(id)!;
 const main = document.querySelector("main")!,
   articles = [...document.querySelectorAll("article")];
-const nodes = articles.slice(0, 10).map(({ id }, i) => {
+setupCards(articles);
+const homeTitle=document.title;
+const nodes = articles.slice(0, 10).map(({ dataset }, i) => {
+  const id = dataset.world!;
   const a = document.createElement("a");
   a.href = "#" + id;
   a.innerHTML =
     '<img src="/worlds/' + id + '.webp" alt=""><span>' + id + "</span>";
-  a.setAttribute("aria-label", id + " facts");
+  a.setAttribute("aria-label", id + " · " + dataset.title);
   $("targets").append(a);
+  document.querySelector(`.worldList [href="#${id}"]`)?.insertAdjacentHTML("beforeend",`<span>${dataset.title}</span>`);
   return a;
 });
 let engine: ReturnType<typeof start> | undefined,
@@ -19,6 +25,7 @@ const icon = (path: string) =>
   '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="' +
   path +
   '"/></svg>';
+$("menu").setAttribute("aria-label","Menu");
 $("menu").innerHTML =
   "Menu " + icon("M4 5h5v5H4zM15 5h5v5h-5zM4 15h5v5H4zM15 15h5v5h-5z");
 $("back").innerHTML = icon("M19 12H5m6-6-6 6 6 6") + "Back";
@@ -41,9 +48,12 @@ $("full").onclick = () =>
     : document.documentElement.requestFullscreen();
 if (!document.fullscreenEnabled) $("full").hidden = true;
 $("menu").onclick = () => (location.hash = "directory");
-$("back").onclick = () => (location.hash = "");
+function leavePage() {
+  location.hash = document.body.classList.contains("reading") ? location.hash.split("/")[0] : "";
+}
+$("back").onclick = leavePage;
 onkeydown = (e) => {
-  if (e.key === "Escape") location.hash = "";
+  if (e.key === "Escape") leavePage();
 };
 let previous = 0,
   version = 0;
@@ -64,11 +74,15 @@ function route() {
 function renderRoute() {
   main.classList.remove("out");
   const token = ++version,
-    key = location.hash.slice(1),
-    item = articles.find((a) => a.id === (key === "why" ? "about" : key)),
+    [key,part] = location.hash.slice(1).split("/"),
+    item = articles.find((a) => a.id === key || a.dataset.world === key),
     i = item ? articles.indexOf(item) : -1;
+  showCard(item,part);
+  if(!item?.dataset.world)document.title=homeTitle;
   document.body.classList.toggle("open", !!item);
   main.classList.remove("ready");
+  document.body.classList.toggle("detail", !!item?.dataset.world);
+  document.body.style.setProperty("--poster",item?.dataset.world ? "url(/worlds/"+item.dataset.world+".webp)" : "none");
   if (item?.classList.contains("category")) previous = -1;
   main.style.setProperty(
     "--accent",
@@ -93,25 +107,36 @@ function renderRoute() {
       main.dataset.effect = String(i % 4);
       main.classList.add("ready");
       $("back").focus({ preventScroll: true });
-      main.scrollTop = key === "why" ? $("why").offsetTop - 80 : 0;
-      if (i < 10) previous = i;
+      main.scrollTop = 0;
+      if (part && part !== "read") {
+        const section = part === "facts" ? item.querySelector(".facts") :
+          [...item.querySelectorAll<HTMLElement>(".offer")].find(d => d.dataset.part === part);
+        section?.scrollIntoView({block:"start"});
+      }
+      if (i < 10) { previous = i; journey.select(i); }
     } else if (token > 1)
-      (previous < 0 ? $("menu") : nodes[previous]).focus({
+      (previous < 0 ? $("menu") : document.body.classList.contains("single") ? $("featured") : nodes[previous]).focus({
         preventScroll: true,
       });
   };
-  if (engine) engine.go(key === "belt" ? 10 : i < 10 ? i : -1, finish);
+  if (document.body.classList.contains("reading")) finish();
+  else if (engine) engine.go(key === "belt" ? 10 : i < 10 ? i : -1, finish);
   else finish();
 }
 onhashchange = route;
 function fail() {
   engine = undefined;
   document.body.classList.add("fallback");
+  journey.select(journey.index);
   $("pause").hidden = true;
   route();
 }
 pause();
+controls(nodes, () => engine?.refresh());
 route();
+function startScene(){
+if (document.body.classList.contains("reading")) return;
+removeEventListener("hashchange",startScene);
 if (
   !document
     .querySelector("canvas")!
@@ -126,6 +151,9 @@ else
       if (location.hash) route();
     })
     .catch(fail);
+}
+addEventListener("hashchange",startScene);
+startScene();
 const form = document.querySelector("form")!;
 form.onsubmit = async (e) => {
   e.preventDefault();

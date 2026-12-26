@@ -1,3 +1,4 @@
+import { journey } from "./journey";
 import { space } from "./space";
 import * as T from "three";
 import { gsap } from "gsap";
@@ -161,7 +162,7 @@ export function start(nodes: HTMLElement[], fail: () => void) {
   let destination = 0,
     dragY = 0;
   function move(delta: number) {
-    if (document.body.classList.contains("open")) return;
+    if (document.body.matches(".open,.single")) return;
     destination = T.MathUtils.clamp(destination + delta, -0.55, 1);
     gsap.to(tour, {
       value: destination,
@@ -301,7 +302,7 @@ export function start(nodes: HTMLElement[], fail: () => void) {
     last = now;
     belt.rotation.z = clock * 0.012 + angle;
     planets.forEach(({ mesh, group }, i) => {
-      mesh.rotation.y = clock * 0.072 + i * 0.7;
+      mesh.rotation.y = clock * 0.072 + (i===3 ? -1.9 : i * 0.7);
       group.position.copy(
         orbit(
           dist[i],
@@ -310,8 +311,9 @@ export function start(nodes: HTMLElement[], fail: () => void) {
       );
     });
     system.updateMatrixWorld();
-    const m = state.mix,
-      idx = selected === 10 ? 0 : Math.max(selected, 0),
+    const feature = document.body.matches(".single:not(.open)") && !location.hash;
+    const m = feature ? 1 : state.mix,
+      idx = feature ? journey.index : selected === 10 ? 0 : Math.max(selected, 0),
       target = planets[idx].group.getWorldPosition(new V()),
       r = radii[idx];
     const travel = tour.value;
@@ -321,19 +323,21 @@ export function start(nodes: HTMLElement[], fail: () => void) {
         110 + state.intro * 14 - 35 * travel,
       ),
       dir = new V(-0.48 + 0.16 * Math.sin(clock * 0.24), 0.16, 1).normalize();
-    if (portrait) dir.set(0.12, -0.4, 1).normalize();
-    const close = target
-      .clone()
-      .addScaledVector(
-        dir,
-        ((r * (portrait ? 11.6 : 4.7)) /
-          Math.tan((camera.fov * Math.PI) / 360)) *
-          0.51,
-      );
-    const aim = target
-      .clone()
-      .add(portrait ? new V(0, -r * 4.34, 0) : new V(r * 1.78, 0, r * 0.7));
-    if (selected === 10) {
+    const aspect = camera.aspect;
+    const sat = idx===6;
+    const short = innerHeight <= 540 && !portrait;
+    const size = feature ? (short ? 1.55 : Math.max(.96,Math.min(1.72,aspect*1.93)))
+      : portrait ? Math.min(.62,1.44*aspect) : Math.min(.84*aspect,1.48);
+    const diameter = size * (sat ? (feature ? .77 : .72) : 1);
+    const depth = r * Math.hypot(1,1/(diameter*Math.tan(camera.fov*Math.PI/360)));
+    if(feature) dir.set(-.58,-.35,1).normalize();
+    const close = target.clone().addScaledVector(dir,depth);
+    const aim = target.clone();
+    const panel = !feature && selected >= 0 && selected < 10;
+    const x = feature ? .5 : panel ? 0 : .5;
+    const y = feature ? (short ? .75 : .612) + diameter/2 : panel ? 1 : .5;
+    camera.setViewOffset(innerWidth,innerHeight,innerWidth*(.5-x)*m,innerHeight*(.5-y)*m,innerWidth,innerHeight);
+    if (selected === 10 && !feature) {
       const path = (a: number) =>
         belt.localToWorld(new V(44 * Math.cos(a), 44 * Math.sin(a), 0.3));
       const phase = clock * 0.033;
@@ -350,10 +354,15 @@ export function start(nodes: HTMLElement[], fail: () => void) {
     );
     for (const obj of system.children)
       if (obj instanceof T.Line) obj.material.opacity = 0.22 * (1 - m);
-    updateSpace(clock, travel, camera, portrait);
+    const isolated = panel && m > .55;
+    updateSpace(clock, travel, camera, portrait, isolated || feature);
     camera.updateMatrixWorld();
+    belt.visible = !feature && !isolated;
+    planets.forEach(({group},i)=>{
+      group.visible = i === idx || (!feature && !isolated);
+    });
     stars.position.copy(camera.position);
-    if (m === 0)
+    if (m === 0 || feature)
       planets.forEach(({ group }, i) => {
         let p = group.getWorldPosition(new V()).project(camera),
           el = nodes[i],
@@ -383,6 +392,7 @@ export function start(nodes: HTMLElement[], fail: () => void) {
     renderer.dispose();
   });
   return {
+    refresh(){dirty=true;},
     pause(v: boolean) {
       paused = v;
       dirty = true;
